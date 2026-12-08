@@ -12,6 +12,7 @@ from discord.ext import commands
 from dotenv import dotenv_values
 from google import genai
 from google.genai import types
+from ia import gerar_texto
 
 
 # ============================================================
@@ -1016,29 +1017,13 @@ async def chamar_gemini(
     conteudo,
     temperatura=0.7
 ):
-    if CLIENTE_GEMINI is None:
-        raise RuntimeError(
-            "GEMINI_API_KEY não configurada no .env."
-        )
-
-    resposta = await CLIENTE_GEMINI.aio.models.generate_content(
-        model=MODELO_GEMINI,
-        contents=conteudo,
-        config=types.GenerateContentConfig(
-            system_instruction=prompt,
-            temperature=temperatura,
-            max_output_tokens=2000
-        )
+    return await gerar_texto(
+        cliente_gemini=CLIENTE_GEMINI,
+        modelo_gemini=MODELO_GEMINI,
+        prompt=prompt,
+        conteudo=conteudo,
+        temperatura=temperatura
     )
-
-    texto = (resposta.text or "").strip()
-
-    if not texto:
-        raise RuntimeError(
-            "O Gemini retornou texto vazio."
-        )
-
-    return texto
 
 
 async def criar_introducao(
@@ -1818,7 +1803,7 @@ class Acontecimentos(commands.Cog):
 
                 elif sessao["processando"]:
                     erro = (
-                        "O Gemini já está narrando a rodada."
+                        "O narrador já está processando a rodada."
                     )
 
                 elif not inscrito(
@@ -2801,7 +2786,7 @@ class Acontecimentos(commands.Cog):
                 return await aviso(
                     ctx.channel,
                     "⚠️ Rodada em processamento",
-                    "O Gemini já está narrando.",
+                    "O narrador já está processando.",
                     COR_AMARELO
                 )
 
@@ -2829,7 +2814,7 @@ class Acontecimentos(commands.Cog):
             ctx.channel,
             "⚡ Rodada forçada",
             (
-                "O Gemini narrará as ações recebidas, "
+                "O narrador processará as ações recebidas, "
                 "sem inventar ações dos ausentes."
             ),
             COR_VERDE

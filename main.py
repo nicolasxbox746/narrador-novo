@@ -10,6 +10,7 @@ from discord.ext import commands
 from dotenv import dotenv_values
 from google import genai
 from google.genai import types
+from ia import gerar_texto
 
 
 # ============================================================
@@ -829,7 +830,7 @@ def descricao_rodada(topico_id, sessao):
 
     if sessao["processando"]:
         return (
-            "O Gemini está narrando a rodada.\n"
+            "O narrador está processando a rodada.\n"
             "Mensagens novas serão usadas na próxima."
         )
 
@@ -1096,24 +1097,13 @@ async def chamar_gemini(
     conteudo,
     temperatura=0.7
 ):
-    resposta = await gemini.aio.models.generate_content(
-        model=GEMINI_MODEL,
-        contents=conteudo,
-        config=types.GenerateContentConfig(
-            system_instruction=prompt_sistema,
-            temperature=temperatura,
-            max_output_tokens=2000
-        )
+    return await gerar_texto(
+        cliente_gemini=gemini,
+        modelo_gemini=GEMINI_MODEL,
+        prompt=prompt_sistema,
+        conteudo=conteudo,
+        temperatura=temperatura
     )
-
-    texto = (resposta.text or "").strip()
-
-    if not texto:
-        raise RuntimeError(
-            "O Gemini retornou uma resposta vazia."
-        )
-
-    return texto
 
 
 async def gerar_narracao(topico_id, entrada):
